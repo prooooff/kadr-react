@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import Catalog from './Catalog.jsx'
 import ShowPage from './ShowPage.jsx'
 
@@ -14,8 +14,14 @@ function NotFound() {
 
 export default function App() {
   const { pathname } = useLocation()
+  const mainRef = useRef(null)
+  const previousPath = useRef(pathname)
 
   useEffect(() => {
+    if (previousPath.current === pathname) return
+
+    previousPath.current = pathname
+    mainRef.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [pathname])
 
@@ -29,10 +35,12 @@ export default function App() {
           <Link className="wordmark" to="/">
             <span aria-hidden="true">▸</span> Кадр
           </Link>
-          <Link to="/">Каталог</Link>
+          <NavLink to="/" end>
+            Каталог
+          </NavLink>
         </nav>
       </header>
-      <main id="main-content" className="shell" tabIndex={-1}>
+      <main ref={mainRef} id="main-content" className="shell" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Catalog />} />
           <Route path="/shows/:id" element={<ShowPage />} />
