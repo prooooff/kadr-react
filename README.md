@@ -1,6 +1,6 @@
 # Кадр
 
-«Кадр» — каталог серіалів із пошуком за назвою та сторінкою кожного серіалу. Заявлений рівень індивідуального завдання з React — **D**.
+«Кадр» — каталог серіалів із пошуком за назвою, кількістю епізодів і рейтингом IMDb на сторінці серіалу. Заявлений рівень індивідуального завдання з React — **D**.
 
 **Vercel:** адресу слід додати сюди після публікації проєкту.
 
@@ -30,7 +30,9 @@ npm run build
 | `/shows/:id` | Сторінку серіалу за його ідентифікатором                |
 | `*`          | Сторінку 404 для невідомих шляхів                       |
 
-Модуль `src/tvmaze.js` звертається до публічного REST API: `GET /shows?page=0`, `GET /search/shows?q=...` і `GET /shows/:id`. Адреса API за замовчуванням — `https://api.tvmaze.com`. За потреби її можна змінити через публічну змінну `VITE_TVMAZE_API_URL` у файлі `.env.local`. Приклад є в `.env.example`.
+Модуль `src/tvmaze.js` звертається до публічного REST API: `GET /shows?page=0`, `GET /search/shows?q=...` і `GET /shows/:id?embed=episodes`. Кількість епізодів береться з каталогу TVmaze без спецвипусків. Адреса API за замовчуванням — `https://api.tvmaze.com`. За потреби її можна змінити через публічну змінну `VITE_TVMAZE_API_URL` у файлі `.env.local`. Приклад є в `.env.example`.
+
+Окремий запит у `src/cinemeta.js` отримує рейтинг IMDb через [Cinemeta від Stremio](https://stremio.github.io/stremio-addon-sdk/advanced.html) за ідентифікатором IMDb, який повертає TVmaze. Рейтинг IMDb показується окремо від рейтингу TVmaze. Якщо Cinemeta недоступна, решта сторінки серіалу працює і посилання на IMDb залишається доступним.
 
 Джерело даних і постерів — [TVmaze](https://www.tvmaze.com/api). Дані API надаються за ліцензією [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
 
@@ -52,6 +54,7 @@ flowchart TD
   ShowRequest --> Status
   ShowRequest --> ShowDetails
   ShowDetails --> Poster
+  ShowDetails --> ImdbRating
 ```
 
 ## Що реалізовано

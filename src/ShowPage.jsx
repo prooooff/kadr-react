@@ -1,4 +1,5 @@
 import { Link, useLocation, useParams } from 'react-router'
+import { getImdbRating } from './cinemeta.js'
 import { getShow } from './tvmaze.js'
 import { Poster, RequestStatus } from './request.jsx'
 import { useRequest } from './useRequest.js'
@@ -18,8 +19,30 @@ function summaryText(html) {
   return template.content.textContent.trim() || 'Опис поки недоступний.'
 }
 
+function ImdbRating({ imdbId }) {
+  const { result } = useRequest(getImdbRating, imdbId)
+  let text = 'Рейтинг недоступний'
+
+  if (result.status === 'loading') {
+    text = 'Завантажуємо рейтинг…'
+  } else if (result.data != null) {
+    text = new Intl.NumberFormat('uk-UA').format(result.data) + ' / 10'
+  }
+
+  return (
+    <div>
+      <dt>
+        <a href={'https://www.imdb.com/title/' + imdbId + '/'}>Рейтинг IMDb</a>
+      </dt>
+      <dd role="status">{text}</dd>
+    </div>
+  )
+}
+
 function ShowDetails({ show }) {
   const channel = show.network?.name || show.webChannel?.name
+  const imdbId = show.externals?.imdb
+  const episodeCount = show._embedded?.episodes?.length
 
   return (
     <article className="details">
@@ -29,12 +52,17 @@ function ShowDetails({ show }) {
         <h1>{show.name}</h1>
         <dl className="facts">
           <div>
-            <dt>Рейтинг</dt>
+            <dt>Рейтинг TVmaze</dt>
             <dd>
               {show.rating.average != null
                 ? show.rating.average + ' / 10'
                 : 'Без оцінки'}
             </dd>
+          </div>
+          {/^tt\d+$/.test(imdbId ?? '') && <ImdbRating imdbId={imdbId} />}
+          <div>
+            <dt>Епізоди без спецвипусків</dt>
+            <dd>{episodeCount ?? 'Немає даних'}</dd>
           </div>
           <div>
             <dt>Рік прем’єри</dt>

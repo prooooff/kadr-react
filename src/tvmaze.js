@@ -34,5 +34,9 @@ export async function findShows(query, signal) {
 }
 
 export function getShow(id, signal) {
-  return getJson('/shows/' + encodeURIComponent(id), signal, true)
+  return getJson(
+    '/shows/' + encodeURIComponent(id) + '?embed=episodes',
+    signal,
+    true,
+  )
 }
