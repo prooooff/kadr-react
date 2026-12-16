@@ -1,5 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router'
 import { getImdbRating } from './cinemeta.js'
+import Episodes from './Episodes.jsx'
 import { getShow } from './tvmaze.js'
 import { Poster, RequestStatus } from './request.jsx'
 import { useRequest } from './useRequest.js'
@@ -41,7 +42,8 @@ function ImdbRating({ imdbId }) {
 
 function ShowDetails({ show }) {
   const channel = show.network?.name || show.webChannel?.name
-  const imdbId = show.externals?.imdb
+  const externalId = show.externals?.imdb ?? ''
+  const imdbId = /^tt\d{7,12}$/.test(externalId) ? externalId : null
   const episodeCount = show._embedded?.episodes?.length
 
   return (
@@ -59,7 +61,7 @@ function ShowDetails({ show }) {
                 : 'Без оцінки'}
             </dd>
           </div>
-          {/^tt\d+$/.test(imdbId ?? '') && <ImdbRating imdbId={imdbId} />}
+          {imdbId && <ImdbRating imdbId={imdbId} />}
           <div>
             <dt>Епізоди без спецвипусків</dt>
             <dd>{episodeCount ?? 'Немає даних'}</dd>
@@ -84,6 +86,7 @@ function ShowDetails({ show }) {
           {summaryText(show.summary)}
         </p>
         <a href={show.url}>Сторінка на TVmaze ↗</a>
+        <Episodes episodes={show._embedded?.episodes ?? []} imdbId={imdbId} />
       </div>
     </article>
   )

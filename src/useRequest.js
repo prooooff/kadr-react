@@ -20,13 +20,13 @@ export function useRequest(load, parameter) {
         if (deadline.aborted) {
           setResult({
             status: 'error',
-            message: 'TVmaze не відповів вчасно. Спробуйте ще раз.',
+            message: 'Сервіс не відповів вчасно. Спробуйте ще раз.',
           })
           return
         }
         const message =
           error instanceof TypeError
-            ? 'Не вдалося з’єднатися з TVmaze. Перевірте інтернет і спробуйте ще раз.'
+            ? 'Перевірте інтернет і спробуйте ще раз.'
             : error.message
         setResult({ status: 'error', message })
       }

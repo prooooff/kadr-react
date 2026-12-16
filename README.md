@@ -1,6 +1,6 @@
 # Кадр
 
-«Кадр» — каталог серіалів із пошуком за назвою, кількістю епізодів і рейтингом IMDb на сторінці серіалу. Заявлений рівень індивідуального завдання з React — **D**.
+«Кадр» — каталог серіалів із пошуком, рейтингом IMDb і списком епізодів за сезонами. Заявлений рівень індивідуального завдання з React — **D**.
 
 **Vercel:** адресу слід додати сюди після публікації проєкту.
 
@@ -34,6 +34,14 @@ npm run build
 
 Окремий запит у `src/cinemeta.js` отримує рейтинг IMDb через [Cinemeta від Stremio](https://stremio.github.io/stremio-addon-sdk/advanced.html) за ідентифікатором IMDb, який повертає TVmaze. Рейтинг IMDb показується окремо від рейтингу TVmaze. Якщо Cinemeta недоступна, решта сторінки серіалу працює і посилання на IMDb залишається доступним.
 
+### Оцінки окремих епізодів
+
+Список епізодів за сезонами надходить із TVmaze. Після вибору сезону браузер запитує оцінки епізодів через `/api/episode-ratings`. Сервер отримує весь сезон за один запит до [OMDb](https://www.omdbapi.com/) і повертає на сторінку доступні оцінки IMDb за номерами епізодів. Список епізодів працює і без доступу до OMDb.
+
+1. Отримайте [безплатний ключ OMDb](https://www.omdbapi.com/apikey.aspx) та активуйте його через лист.
+2. Для локального запуску додайте `OMDB_API_KEY` у `.env.local` і перезапустіть Vite.
+3. Для Vercel задайте `OMDB_API_KEY` у **Settings → Environment Variables** і запустіть новий деплой. Не додавайте префікс `VITE_`, оскільки тоді змінна потрапить у клієнтську збірку.
+
 Джерело даних і постерів — [TVmaze](https://www.tvmaze.com/api). Дані API надаються за ліцензією [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Дерево компонентів
@@ -55,6 +63,10 @@ flowchart TD
   ShowRequest --> ShowDetails
   ShowDetails --> Poster
   ShowDetails --> ImdbRating
+  ShowDetails --> Episodes
+  Episodes --> RatedSeason
+  Episodes --> EpisodeList
+  RatedSeason --> EpisodeList
 ```
 
 ## Що реалізовано
